@@ -67,6 +67,9 @@ header p{color:var(--mute);font-size:14px;margin-top:3px}
 .wbox button{width:52px;height:60px;border-radius:12px;border:1px solid var(--line);background:var(--silver);font-size:26px;flex:none}
 .wfield{flex:1;display:flex;align-items:center;border:2px solid var(--c);border-radius:12px;height:60px;padding:0 16px;gap:8px}
 .wfield input{flex:1;width:100%;border:0;outline:0;background:none;font-size:32px;font-weight:700;padding:0}
+.wfield input::placeholder{color:#a9b1bb;opacity:1}
+.wfield input:placeholder-shown{font-size:19px;font-weight:400}
+@media(max-width:600px){.wbox button{width:46px}.wfield{padding:0 12px}.wfield input:placeholder-shown{font-size:16px}}
 .wfield:focus-within{outline:3px solid var(--c);outline-offset:2px}
 .wfield span{color:var(--mute);font-weight:600}
 .msg{font-size:14px;margin-top:8px;color:#8a1c1c;font-weight:500}
@@ -199,7 +202,7 @@ const pick=(k,mk,def)=>Array.isArray(mk)?(O().s[k]??def??mk[0]):mk;
 function panel(){
  const d=cur,o=O(),L=d.load?.[o.l];
  $('panel').innerHTML=`<div class="phead"><div><h2 id="ph" tabindex="-1">${d.name}${d.brand?` (${d.brand})`:''}</h2><p>${d.cls}</p></div><button type="button" id="close" aria-label="ปิดและกลับไปภาวะปกติ">×</button></div>
- <div class="pbody"><div class="weight"><label for="w">น้ำหนักตัว (กิโลกรัม)</label><div class="wbox"><button type="button" id="wm" aria-label="ลด 1 กิโลกรัม">−</button><div class="wfield"><input id="w" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="เช่น 12.5" aria-describedby="wmsg"><span>kg</span></div><button type="button" id="wp" aria-label="เพิ่ม 1 กิโลกรัม">+</button></div><p class="msg" id="wmsg" role="status"></p></div>
+ <div class="pbody"><div class="weight"><label for="w">น้ำหนักตัว (กิโลกรัม)</label><div class="wbox"><button type="button" id="wm" aria-label="ลด 1 กิโลกรัม">−</button><div class="wfield"><input id="w" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="กรอกน้ำหนักตัว" aria-describedby="wmsg"><span>kg</span></div><button type="button" id="wp" aria-label="เพิ่ม 1 กิโลกรัม">+</button></div><p class="msg" id="wmsg" role="status"></p></div>
  ${d.fluids?`<dl>${row('ผสมใน',d.fluids.join(', '))}</dl>`:''}
  ${d.bolus?`<div class="dose"><h3>ขนาดยาหยุดชัก (ต่อครั้ง)</h3>${d.bolus.length>1?seg('r',d.bolus.map(x=>x.n),o.r,'วิธีให้ยา'):''}<div id="out-b"></div></div>`:''}
  ${L?`<div class="dose"><h3>Loading dose</h3>${seg('l',d.load.map(x=>x.n),o.l,'ลำดับ dose')}${Array.isArray(L.mk)?slider('l',L.mk,L.step,pick('l',L.mk),'mg/kg'):''}<div id="out-l"></div></div>`:''}
