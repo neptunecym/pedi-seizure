@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeizureSmart by Ped NU</title>
+<meta name="claude:search" content="Thai-language pediatric antiepileptic drug calculator. An animated synapse shows normal neurotransmission and, when a drug is chosen, where that drug acts. Enter body weight in kilograms to get loading and maintenance doses, with the maximum concentration and drip time. White and silver look with one colour per drug. Also: seizure drug dose calculator, status epilepticus tool.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23dde3e9' stroke='%23343d48' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 50C10 50 6 42 9 35C4 30 6 20 14 18C16 9 27 6 33 11C41 6 52 11 53 19C61 22 62 33 56 38C56 46 48 49 42 46L41 56C40 59 35 59 34 55L33 48C29 52 24 52 20 50Z'/%3E%3Cpath fill='none' d='M14 18C18 18 21 21 21 25M33 11C30 15 31 20 35 22M53 19C48 18 44 21 45 26M9 35C14 32 20 33 22 38M28 31C33 27 39 30 38 36M56 38C52 40 47 38 47 34'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f2630;--mute:#566170;--line:#d3d9e0;--silver:#eceff2;--c:#343d48}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Anuphan,"Leelawadee UI","Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:14px}
+header svg{width:48px;height:48px;flex:none}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:700}
+header p{color:var(--mute);font-size:14px;margin-top:3px}
+
+/* stage */
+.ground{background:linear-gradient(#f7f8fa,#e3e7ec);border-block:1px solid var(--line)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 32px;padding-block:14px 26px}
+.left{display:contents}.scene{position:relative;order:-1}
+.scene svg{display:block;width:100%;height:auto;max-height:66vh}
+.scene button{position:absolute;left:0;top:0;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #b9c2cc;background:#fff;font-size:14px;font-weight:500}
+.info h2{font-size:clamp(22px,2.4vw,30px);line-height:1.25;font-weight:700;text-wrap:balance;color:var(--c)}
+.info>p{color:var(--mute);margin-top:6px;font-size:15px}
+.info ol{list-style:none;margin-top:14px;display:grid;gap:4px}
+.info li{padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.5}
+.info li b{display:block;font-weight:600}
+.info li.on{background:#fff}
+.info li.hit b{color:var(--c)}
+@media(min-width:960px){
+ .stage{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:center}
+ .scene{order:1}
+ .stage.open{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+ .open .left{display:flex;flex-direction:column;gap:12px;position:sticky;top:10px}.open .scene{order:-1}.open .scene svg{max-height:54vh}
+}
+@media(max-width:959px){.open .info li:not(.on){display:none}.open .info li{min-height:84px}}
+/* scene text */
+.scene text{font-family:inherit;font-size:23px;font-weight:500;fill:#38424e}
+.scene .ion{font-size:19px;fill:#566170}
+.scene .syn{font-size:22px;font-weight:700;fill:#1f2630}
+.scene .bt{font-size:19px;font-weight:600;fill:#fff}
+.scene .hl{fill:var(--c);font-weight:700}
+
+@media(max-width:600px){.scene .ion{font-size:24px}.scene .bt{font-size:22px}.scene text{font-size:24px}.scene button{padding:0 12px}}
+
+/* panel */
+.panel{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line);view-transition-name:drug}
+.phead{background:var(--c);color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:start;justify-content:space-between}
+.phead h2{font-size:26px;line-height:1.15;font-weight:700}
+.phead p{font-size:14px;margin-top:4px}
+.phead button{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px;line-height:1}
+.phead :focus-visible{outline-color:#fff}
+.pbody{padding:18px;display:grid;gap:22px}
+.weight label{font-weight:600;display:block;margin-bottom:6px}
+.wbox{display:flex;align-items:center;gap:8px}
+.wbox button{width:52px;height:60px;border-radius:12px;border:1px solid var(--line);background:var(--silver);font-size:26px;flex:none}
+.wfield{flex:1;display:flex;align-items:center;border:2px solid var(--c);border-radius:12px;height:60px;padding:0 16px;gap:8px}
+.wfield input{flex:1;width:100%;border:0;outline:0;background:none;font-size:32px;font-weight:700;padding:0}
+.wfield:focus-within{outline:3px solid var(--c);outline-offset:2px}
+.wfield span{color:var(--mute);font-weight:600}
+.msg{font-size:14px;margin-top:8px;color:#8a1c1c;font-weight:500}
+.dose{border-top:1px solid var(--line);padding-top:18px}
+.dose h3{font-size:20px;line-height:1.3;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #b9c2cc;background:#fff;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.rng{margin-top:12px;font-size:15px}
+.rng output{font-weight:700;color:var(--c)}
+.rng input{display:block;width:100%;height:36px;accent-color:var(--c);margin:0}
+.rng small{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.big{font-size:clamp(38px,6vw,50px);line-height:1.1;font-weight:700;color:var(--c);margin-top:14px}
+.big small{font-size:.44em;font-weight:600}
+.how{color:var(--mute);font-size:15px;margin-top:2px}
+.cap{margin-top:10px;background:#fff3d6;color:#573a00;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500}
+dl{margin-top:8px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--silver);align-items:baseline}
+dt{color:var(--mute);font-size:15px}dd{font-weight:700;text-align:right;flex:none;max-width:62%}
+dl .key dd{color:var(--c);font-size:19px}
+.care{background:var(--silver);border-radius:12px;padding:14px 16px;font-size:15px}
+.care b{display:block}.care ul{padding-left:20px;margin-top:4px}
+
+/* cards */
+.group{padding-block:30px 6px}
+.group h2{font-size:24px;line-height:1.25;font-weight:700}
+.group>p{color:var(--mute);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-top:14px}
+.cards button{text-align:left;display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(#fff,#f3f5f7);transition:border-color .15s,transform .15s}
+.cards button:hover{border-color:var(--c);transform:translateY(-2px)}
+.cards button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.cards svg{width:50px;height:80px;flex:none}
+.cards b{display:block;font-size:19px;line-height:1.25;color:var(--c);font-weight:700}
+.cards span span{display:block;font-size:14px;line-height:1.45;color:var(--mute)}
+.cards span .d{color:var(--ink);font-weight:600;font-size:15px;margin-top:3px}
+footer{margin-top:36px;background:var(--silver);border-top:1px solid var(--line);font-size:14px;padding-block:26px 40px}
+footer p+p{margin-top:12px}
+footer p{max-width:90ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b4bec9"/></linearGradient></defs>
+ <g fill="url(#bg)" stroke="#343d48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 50C10 50 6 42 9 35C4 30 6 20 14 18C16 9 27 6 33 11C41 6 52 11 53 19C61 22 62 33 56 38C56 46 48 49 42 46L41 56C40 59 35 59 34 55L33 48C29 52 24 52 20 50Z"/><path fill="none" d="M14 18C18 18 21 21 21 25M33 11C30 15 31 20 35 22M53 19C48 18 44 21 45 26M9 35C14 32 20 33 22 38M28 31C33 27 39 30 38 36M56 38C52 40 47 38 47 34"/></g></svg>
+ <div><h1>SeizureSmart by Ped NU</h1><p>คำนวณยากันชักในเด็กตามน้ำหนักตัว</p></div>
+</div></header>
+
+<main>
+<div class="ground"><div class="wrap stage" id="stage">
+ <div class="left"><section class="info" id="info"></section>
+ <figure class="scene"><svg id="sv" viewBox="0 0 1000 680" role="img" aria-label="ภาพเคลื่อนไหวการส่งสัญญาณที่ synapse"></svg>
+ <button id="play" type="button">หยุดภาพ</button></figure></div>
+ <section class="panel" id="panel" hidden></section>
+</div></div>
+<div class="wrap">
+ <section class="group"><h2>Early phase: ยาหยุดชัก</h2><p>เลือกยาเพื่อดูกลไกและคำนวณขนาด</p><div class="cards" id="g0"></div></section>
+ <section class="group"><h2>Established – refractory phase: ยากันชัก</h2><p>คำนวณ loading dose และ maintenance พร้อมความเข้มข้นสูงสุดและเวลา drip</p><div class="cards" id="g1"></div></section>
+</div>
+</main>
+<footer><div class="wrap"><p><b>เอกสารอ้างอิง</b><br>แนวทางเวชปฏิบัติรักษาโรคลมชักสำหรับแพทย์ (Clinical Practice Guidelines for Epilepsy) ปี พ.ศ. 2564</p>
+<p><b>จัดทำโดย</b><br>ภาควิชากุมารเวชศาสตร์ คณะแพทยศาสตร์ มหาวิทยาลัยนเรศวร</p>
+<p><b>สำหรับบุคลากรทางการแพทย์ ใช้ช่วยคำนวณเท่านั้น</b> ตรวจสอบซ้ำกับแนวทางของโรงพยาบาลและเภสัชกรก่อนให้ยาทุกครั้ง</p>
+</div></footer>
+
+<script>
+{
+/* ───────── ข้อมูลยา: แก้ขนาดยาที่นี่ที่เดียว ─────────
+   mk = mg/kg (ค่าเดียว หรือ [ต่ำ,สูง]) · cap = max mg ต่อครั้ง
+   conc = ความเข้มข้นสูงสุด mg/ml · rate = mg/kg/min · rateCap = อัตราสูงสุด mg/min · ค่า max อ้างอิง CPG 2564
+   mins = ช่วงเวลา drip ของ loading (นาที) · MAIN_MIN = เวลา drip ของ maintenance ทุกตัว (นาที) */
+const MAIN_MIN=30;
+const DRUGS=[
+{id:'diazepam',g:0,name:'Diazepam',c:'#b4500b',cls:'Benzodiazepine',mech:'GABA-A: เปิด Cl⁻ channel ถี่ขึ้น',sum:'0.3 mg/kg IV หรือ 0.5 mg/kg rectal',
+ bolus:[{n:'IV',mk:.3,cap:10},{n:'Rectal',mk:.5,cap:10}],care:['เฝ้าระวังกดการหายใจและความดันโลหิตต่ำ','เตรียมอุปกรณ์ช่วยหายใจให้พร้อม']},
+{id:'midazolam',g:0,name:'Midazolam',c:'#0b7480',cls:'Benzodiazepine',mech:'GABA-A: เปิด Cl⁻ channel ถี่ขึ้น',sum:'0.2 mg/kg IV, IM หรือหยอดจมูก',
+ bolus:[{n:'IV',mk:.2,cap:10},{n:'IM',mk:.2,cap:10},{n:'หยอดจมูก',mk:.2,cap:10,nasal:1}],care:['เฝ้าระวังกดการหายใจและความดันโลหิตต่ำ','เตรียมอุปกรณ์ช่วยหายใจให้พร้อม']},
+{id:'phenytoin',g:1,name:'Phenytoin',brand:'Dilantin®',c:'#c01f3a',cls:'Na⁺ channel blocker',mech:'ปิดกั้น voltage-gated Na⁺ channel',sum:'Loading 20 mg/kg',fluids:['NSS'],conc:10,rate:1,rateCap:50,
+ load:[{n:'Dose แรก',mk:20,cap:1500},{n:'Dose ถัดไป',mk:10,cap:1500}],main:{mk:[5,8],step:.5,cap:500,q:[8,12]},
+ care:['ผสมใน NSS เท่านั้น ห้ามผสมสารน้ำที่มี dextrose เพราะตกตะกอน','ติดตาม ECG และความดันโลหิตระหว่างให้ยา','ระวังยารั่วออกนอกเส้นเลือด']},
+{id:'phenobarbital',g:1,name:'Phenobarbital',c:'#6a35b5',cls:'Barbiturate',mech:'GABA-A: เปิด Cl⁻ channel นานขึ้น',sum:'Loading 20 mg/kg',fluids:['NSS','RLS','5DW'],conc:10,rate:2,rateCap:75,
+ load:[{n:'Dose แรก',mk:20,cap:1000},{n:'Dose ถัดไป',mk:10,cap:1000}],main:{mk:[4,6],step:.5,q:[12]},
+ care:['เฝ้าระวังกดการหายใจ โดยเฉพาะเมื่อได้ benzodiazepine มาก่อน','ติดตามความดันโลหิต']},
+{id:'valproate',g:1,name:'Sodium valproate',brand:'Depakine®',c:'#1b7a3d',cls:'ออกฤทธิ์ 2 ตำแหน่ง',mech:'เพิ่ม GABA turnover และยับยั้ง NMDA',sum:'Loading 40 mg/kg',fluids:['NSS','5DW'],conc:50,rate:3,
+ load:[{n:'Dose แรก',mk:40,cap:3000},{n:'Dose ถัดไป',mk:[20,25],step:1,cap:3000}],main:{mk:[30,40],step:1,q:[8]},
+ care:['หลีกเลี่ยงในโรคตับ และโรค metabolic หรือ mitochondrial','ระวังพิษต่อตับในเด็กอายุต่ำกว่า 2 ปี']},
+{id:'levetiracetam',g:1,name:'Levetiracetam',brand:'Keppra®',c:'#1f55c4',cls:'SV2A modulator',mech:'จับ SV2A ลดการปล่อย glutamate',sum:'Loading 60 mg/kg',fluids:['NSS','RLS','5DW'],conc:15,mins:[5,10],
+ load:[{n:'Dose แรก',mk:60,cap:4000},{n:'Dose ถัดไป',mk:40,cap:4000}],main:{mk:40,q:[12]},
+ care:['ปรับขนาดเมื่อการทำงานของไตลดลง','ติดตามอารมณ์และพฤติกรรม']}
+];
+/* ───────── กลไก: ตัวเลขใน fx คือสัดส่วนเทียบภาวะปกติ เพื่อการสอน ไม่ใช่ค่าที่วัดจริง ───────── */
+const S1=['สัญญาณวิ่งลงมาตาม axon','Na⁺ เข้าเซลล์ผ่าน voltage-gated Na⁺ channel เกิด depolarization'],S2=['Ca²⁺ เข้าสู่ปลายประสาท','กระตุ้นให้ vesicle เคลื่อนมาที่เยื่อหุ้มเซลล์'],S3=['Vesicle ปล่อยสารสื่อประสาท','GABA และ glutamate แพร่ข้าม synaptic cleft'],S4=['จับ receptor ปลายทาง','GABA ให้ Cl⁻ เข้าเพื่อยับยั้ง ส่วน glutamate ให้ Na⁺ และ Ca²⁺ เข้าเพื่อกระตุ้น'];
+const N={t:'การส่งสัญญาณประสาทในภาวะปกติ',p:'แรงยับยั้งและแรงกระตุ้นอยู่ในสมดุล ภาพนี้รวม inhibitory และ excitatory synapse ไว้ด้วยกัน',s:[S1,S2,S3,S4],hit:[],fx:{na:6,ap:1,gaba:12,glu:12,cl:6,ampa:6,nmda:5,open:'n'},at:[]};
+const bzd={t:'กระตุ้น GABA-A receptor ให้เปิดถี่ขึ้น',p:'Benzodiazepine จับ GABA-A receptor คนละตำแหน่งกับ GABA และเสริมฤทธิ์ของ GABA',s:[S1,S2,S3,['Cl⁻ channel เปิดถี่ขึ้น','Cl⁻ เข้าเซลล์มากขึ้น เกิด hyperpolarization เซลล์ถูกกระตุ้นยากขึ้น']],hit:[3],fx:{...N.fx,cl:16,open:'f'},at:[['gabaa','เปิดถี่ขึ้น']]};
+const M={
+diazepam:bzd,midazolam:bzd,
+phenytoin:{t:'ปิดกั้น voltage-gated Na⁺ channel ที่ axon',p:'จับ channel ในสถานะ inactivated จึงออกฤทธิ์เด่นเมื่อเซลล์ส่งสัญญาณถี่ผิดปกติ',s:[['Na⁺ เข้าเซลล์ไม่ได้','Action potential ที่ยิงถี่ถูกหยุดไว้ที่ axon'],['Ca²⁺ เข้าน้อยลง','สัญญาณที่ลงมาถึงปลายประสาทอ่อนลง'],['ปล่อยสารสื่อประสาทลดลง','โดยเฉพาะ glutamate ซึ่งเป็นสารกระตุ้น'],['แรงกระตุ้นปลายทางลดลง','AMPA และ NMDA receptor เปิดน้อยลง']],hit:[0],fx:{na:1,ap:.25,gaba:8,glu:3,cl:4,ampa:2,nmda:1,open:'n',ca:2,block:1},at:[['na','ปิดกั้น']]},
+phenobarbital:{t:'กระตุ้น GABA-A receptor ให้เปิดนานขึ้น',p:'Barbiturate จับ GABA-A receptor และยืดเวลาที่ Cl⁻ channel เปิดในแต่ละครั้ง',s:[S1,S2,S3,['Cl⁻ channel เปิดนานขึ้น','Cl⁻ เข้าเซลล์ต่อเนื่อง เกิด hyperpolarization เซลล์ถูกกระตุ้นยากขึ้น']],hit:[3],fx:{...N.fx,cl:16,open:'l'},at:[['gabaa','เปิดนานขึ้น']]},
+valproate:{t:'เพิ่ม GABA turnover และยับยั้ง NMDA receptor',p:'ออกฤทธิ์ 2 ตำแหน่ง ทั้งเสริมแรงยับยั้งและลดแรงกระตุ้น',s:[S1,S2,['GABA ใน synapse เพิ่มขึ้น','เพิ่ม GABA turnover จึงมี GABA ไปจับ receptor มากขึ้น'],['NMDA receptor ถูกยับยั้ง','Na⁺ และ Ca²⁺ เข้าน้อยลง ขณะที่ Cl⁻ เข้ามากขึ้น']],hit:[2,3],fx:{...N.fx,gaba:26,cl:12,nmda:0},at:[['gaba','GABA เพิ่มขึ้น'],['nmda','ยับยั้ง']]},
+levetiracetam:{t:'จับ SV2A บนผิว synaptic vesicle',p:'SV2A คือ synaptic vesicle protein 2A ที่ช่วยในการปล่อยสารสื่อประสาท',s:[S1,S2,['Vesicle ปล่อย glutamate น้อยลง','ยาจับ SV2A และรบกวนการหลั่งสารจาก vesicle'],['แรงกระตุ้นปลายทางลดลง','AMPA และ NMDA receptor เปิดน้อยลง']],hit:[2],fx:{...N.fx,glu:3,ampa:2,nmda:1},at:[['sv2a','ลดการปล่อย']]}
+};
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={w:'',o:{}},cur=null;
+
+/* ───────── คำนวณ ───────── */
+const r=(x,d)=>Math.round((x+1e-9)*10**d)/10**d,
+ up=(x,d)=>Math.ceil(x*10**d-1e-6)/10**d,
+ f=x=>x.toLocaleString('en-US',{maximumFractionDigits:2}),
+ rd=x=>x<1?r(x,2):x<100?r(x,1):r(x,0);
+function weight(){const s=String(st.w).trim().replace(',','.');return /^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN}
+const okW=w=>w>=.5&&w<=150;
+/* เวลา drip ของ loading: ปัดขึ้นเพื่อไม่ให้เร็วเกินอัตราสูงสุด */
+function dripTime(d,mg,w){
+ if(d.mins)return{t:d.mins.join('–')+' minutes',lim:0};
+ const a=d.rate*w,lim=d.rateCap&&a>d.rateCap;
+ return{t:'อย่างน้อย '+Math.max(1,up(mg/(lim?d.rateCap:a),0))+' minutes',lim};
+}
+
+/* ───────── การ์ด ───────── */
+const vialSvg=c=>`<svg viewBox="0 0 50 80" aria-hidden="true"><rect x="13" y="3" width="24" height="12" rx="3" fill="${c}"/><rect x="15" y="15" width="20" height="8" fill="#c3cbd4"/><path d="M15 23h20c0 6 8 7 8 15v33a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6V38c0-8 8-9 8-15Z" fill="#fff" stroke="#a9b4c0" stroke-width="1.6"/><rect x="7.8" y="42" width="34.4" height="22" fill="${c}"/><path d="M13 49h20M13 56h13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M37 33v40" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/></svg>`;
+for(const g of[0,1])$('g'+g).innerHTML=DRUGS.filter(d=>d.g===g).map(d=>`<button type="button" id="card-${d.id}" data-id="${d.id}" aria-pressed="false" style="--c:${d.c}">${vialSvg(d.c)}<span><b>${d.name}${d.brand?` (${d.brand})`:''}</b><span>${d.mech}</span><span class="d">${d.sum}</span></span></button>`).join('');
+document.querySelectorAll('.cards button').forEach(b=>b.onclick=()=>go(b.dataset.id));
+
+/* ───────── แผงคำนวณ ───────── */
+const seg=(k,a,sel,label)=>`<div class="seg" role="group" aria-label="${label}">${a.map((x,i)=>`<button type="button" id="${k}-${i}" data-k="${k}" data-i="${i}" aria-pressed="${i===sel}">${x}</button>`).join('')}</div>`;
+const slider=(k,[a,b],step,v,u)=>`<div class="rng"><label for="s-${k}">เลือกขนาด <output id="so-${k}">${f(v)} ${u}</output></label><input type="range" id="s-${k}" data-s="${k}" min="${a}" max="${b}" step="${step}" value="${v}"><small><span>${f(a)}</span><span>${f(b)} ${u}</span></small></div>`;
+const O=()=>st.o[cur.id]??={r:0,l:0,q:0,s:{}};
+const pick=(k,mk,def)=>Array.isArray(mk)?(O().s[k]??def??mk[0]):mk;
+
+function panel(){
+ const d=cur,o=O(),L=d.load?.[o.l];
+ $('panel').innerHTML=`<div class="phead"><div><h2 id="ph" tabindex="-1">${d.name}${d.brand?` (${d.brand})`:''}</h2><p>${d.cls}</p></div><button type="button" id="close" aria-label="ปิดและกลับไปภาวะปกติ">×</button></div>
+ <div class="pbody"><div class="weight"><label for="w">น้ำหนักตัว (กิโลกรัม)</label><div class="wbox"><button type="button" id="wm" aria-label="ลด 1 กิโลกรัม">−</button><div class="wfield"><input id="w" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="เช่น 12.5" aria-describedby="wmsg"><span>kg</span></div><button type="button" id="wp" aria-label="เพิ่ม 1 กิโลกรัม">+</button></div><p class="msg" id="wmsg" role="status"></p></div>
+ ${d.fluids?`<dl>${row('ผสมใน',d.fluids.join(', '))}</dl>`:''}
+ ${d.bolus?`<div class="dose"><h3>ขนาดยาหยุดชัก (ต่อครั้ง)</h3>${d.bolus.length>1?seg('r',d.bolus.map(x=>x.n),o.r,'วิธีให้ยา'):''}<div id="out-b"></div></div>`:''}
+ ${L?`<div class="dose"><h3>Loading dose</h3>${seg('l',d.load.map(x=>x.n),o.l,'ลำดับ dose')}${Array.isArray(L.mk)?slider('l',L.mk,L.step,pick('l',L.mk),'mg/kg'):''}<div id="out-l"></div></div>`:''}
+ ${d.main?`<div class="dose"><h3>Maintenance</h3>${d.main.q.length>1?seg('q',d.main.q.map(q=>`ทุก ${q} ชั่วโมง`),o.q,'ความถี่'):''}${Array.isArray(d.main.mk)?slider('m',d.main.mk,d.main.step,pick('m',d.main.mk),'mg/kg/day'):''}<div id="out-m"></div></div>`:''}
+ <div class="care"><b>ข้อควรระวัง</b><ul>${d.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+ $('w').value=st.w;
+ $('close').onclick=()=>go(null);
+ $('w').oninput=e=>{st.w=e.target.value;calc()};
+ const bump=n=>{const w=weight(),x=isNaN(w)?(n>0?1:0):r(w+n,2);if(x<.5||x>150)return;st.w=String(x);$('w').value=st.w;calc()};
+ $('wm').onclick=()=>bump(-1);$('wp').onclick=()=>bump(1);
+ $('panel').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{O()[b.dataset.k]=+b.dataset.i;const id=b.id;panel();$(id).focus({preventScroll:true})});
+ $('panel').querySelectorAll('[data-s]').forEach(s=>s.oninput=()=>{const k=s.dataset.s;O().s[k]=+s.value;$('so-'+k).textContent=f(+s.value)+(k==='l'?' mg/kg':' mg/kg/day');calc()});
+ calc();
+}
+const row=(a,b,k)=>`<div${k?' class="key"':''}><dt>${a}</dt><dd>${b}</dd></div>`;
+const capMsg=(raw,cap,u)=>raw>cap?`<p class="cap">จำกัดที่ max ${f(cap)} ${u} (คำนวณได้ ${f(rd(raw))})</p>`:'';
+const infoHtml=(d,t)=>`<dl>${row('Maximum concentration',d.conc+' mg/ml',1)}${row('Drip in',t,1)}</dl>`;
+function loadInfo(d,mg,w){const x=dripTime(d,mg,w);return infoHtml(d,x.t)+(x.lim?`<p class="cap">จำกัดอัตราที่ ${d.rateCap} mg/min (คำนวณได้ ${f(rd(d.rate*w))} mg/min)</p>`:'')}
+function calc(){
+ const d=cur,o=O(),w=weight(),ok=okW(w);
+ $('wmsg').textContent=!String(st.w).trim()?'':!ok?'กรอกน้ำหนัก 0.5–150 kg':w<5?'น้ำหนักน้อยกว่า 5 kg: ตรวจขนาดยาสำหรับทารกแรกเกิดเพิ่มเติม':w>50&&d.main?'น้ำหนักเกิน 50 kg: ตรวจว่า maintenance ไม่เกินขนาดผู้ใหญ่':'';
+ const wait=t=>`<p class="big">${t}</p><p class="how">กรอกน้ำหนักตัวเพื่อคำนวณ</p>`,
+  big=(x,u,h)=>`<p class="big">${f(x)} <small>${u}</small></p><p class="how">${h}</p>`;
+ if(d.bolus){const b=d.bolus[o.r],raw=b.mk*w,mg=rd(Math.min(raw,b.cap));
+  $('out-b').innerHTML=!ok?wait(b.mk+' <small>mg/kg</small>'):big(mg,'mg '+b.n,`${b.mk} mg/kg × ${f(w)} kg`+(b.nasal?` (สองข้างรวมกันเท่ากับ ${b.mk} mg/kg)`:''))+capMsg(raw,b.cap,'mg/dose')+(b.nasal?`<dl>${row('หยอดข้างละ',f(r(mg/2,2))+' mg',1)}</dl>`:'');}
+ if(d.load){const L=d.load[o.l],k=pick('l',L.mk),raw=k*w,mg=rd(Math.min(raw,L.cap));
+  $('out-l').innerHTML=!ok?wait(f(k)+' <small>mg/kg</small>'):big(mg,'mg IV',`${f(k)} mg/kg × ${f(w)} kg`)+capMsg(raw,L.cap,'mg/dose')+loadInfo(d,mg,w);}
+ if(d.main){const m=d.main,k=pick('m',m.mk),raw=k*w,day=Math.min(raw,m.cap??1e9),q=m.q[o.q],mg=rd(day*q/24);
+  $('out-m').innerHTML=!ok?wait(f(k)+' <small>mg/kg/day</small>'):big(mg,`mg ทุก ${q} ชั่วโมง`,`${f(k)} mg/kg/day × ${f(w)} kg = ${f(rd(raw))} mg/day, แบ่ง ${24/q} ครั้ง`)+capMsg(raw,m.cap??1e9,'mg/day')+infoHtml(d,MAIN_MIN+' minutes');}
+}
+
+/* ───────── ภาพ synapse ───────── */
+const VES={g:[[330,298],[240,288],[402,250],[408,318]],e:[[670,298],[748,278],[628,238],[702,232]]};
+const GA='#4f7396',GL='#b27a52';
+const ves=([x,y],k,i)=>{const c=k==='g'?GA:GL;return`<g id="v${k}${i}"><g transform="translate(${x} ${y})"><circle r="27" fill="url(#ves)" stroke="#98a5b3" stroke-width="2"/><g class="cont">${[[-9,-8],[8,-9],[0,3],[-12,8],[12,7],[1,15],[0,-17]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="${c}"/>`).join('')}</g>${k==='e'?'<rect x="13" y="-31" width="11" height="17" rx="5" transform="rotate(38 18 -22)" fill="#5d6977" stroke="#fff" stroke-width="1.5"/>':''}</g></g>`};
+const chan=(id,x,y,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-9" y="-30" width="18" height="60" fill="#f4f6f8"/><g id="${id}-a"><path d="M-3-38C-26-42-32-24-24-6C-30 14-28 36-5 38C-9 16-9-16-3-38Z" fill="url(#${c})" stroke="#6d7987" stroke-width="1.8"/></g><g id="${id}-b"><path d="M3-38C26-42 32-24 24-6C30 14 28 36 5 38C9 16 9-16 3-38Z" fill="url(#${c})" stroke="#6d7987" stroke-width="1.8"/></g></g>`;
+const lg=(i,a,b,v)=>`<linearGradient id="${i}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const BOUT='M450-20V90C450 165 385 172 305 188C215 205 182 240 184 290C187 350 255 372 340 372H660C745 372 813 350 816 290C818 240 785 205 695 188C615 172 550 165 550 90V-20Z';
+const sv=$('sv');
+sv.innerHTML=`<defs>${lg('bt','#ffffff','#cfd7df',1)}${lg('ves','#ffffff','#e6ebf0',1)}${lg('m1','#f3f5f7','#a3afbc')}${lg('m2','#dfe7ee','#7f97ae')}${lg('m3','#f4e9e0','#c09a7b')}<clipPath id="cb"><path d="${BOUT}"/></clipPath>
+<pattern id="lip" width="14" height="44" patternUnits="userSpaceOnUse" y="490"><path d="M4.500 9v11M9.500 9v11M4.500 35V24M9.500 35V24" stroke="#a9b4c0" stroke-width="1.6"/><circle cx="7" cy="6" r="5.4" fill="#8f9cab"/><circle cx="7" cy="38" r="5.400" fill="#8f9cab"/></pattern></defs>
+<path d="${BOUT}" fill="url(#bt)" stroke="#8f9cab" stroke-width="4"/>
+<g clip-path="url(#cb)"><g id="ap"><ellipse cx="500" rx="150" ry="34" fill="#ffd34d" opacity=".5"/><ellipse cx="500" rx="150" ry="13" fill="#ffc21a" opacity=".85"/></g></g>
+<rect x="80" y="490" width="840" height="44" fill="url(#lip)"/>
+${VES.g.map((p,i)=>ves(p,'g',i)).join('')}${VES.e.map((p,i)=>ves(p,'e',i)).join('')}
+${chan('na',550,72,90,'m1')}${chan('ca',292,190,-14,'m1')}${chan('gabaa',330,512,0,'m2')}${chan('ampa',630,512,0,'m3')}${chan('nmda',735,512,0,'m3')}
+<path d="M812 214L770 250" stroke="#8f9cab" stroke-width="2"/>
+<text x="648" y="62" data-t="na">Voltage-gated</text><text x="648" y="90" data-t="na">Na⁺ channel</text>
+<text x="222" y="138" text-anchor="middle">Ca²⁺ channel</text>
+<text x="868" y="212" text-anchor="end" data-t="sv2a">SV2A</text>
+<text x="205" y="425" text-anchor="middle" data-t="gaba">GABA</text><text x="815" y="425" text-anchor="middle">Glutamate</text>
+<text x="294" y="566" text-anchor="end" data-t="gabaa">GABA-A receptor</text><text x="592" y="566" text-anchor="end">AMPA</text><text x="774" y="566" data-t="nmda">NMDA</text>
+<text class="ion" x="352" y="606">Cl⁻</text><text class="ion" x="608" y="606" text-anchor="end">Na⁺</text><text class="ion" x="720" y="628" text-anchor="end">Ca²⁺</text>
+<text class="syn" x="270" y="664" text-anchor="middle">Inhibitory synapse</text><text class="syn" x="700" y="664" text-anchor="middle">Excitatory synapse</text>
+<g id="parts"></g><g id="drugs"></g><g id="badges"></g>`;
+/* จุดที่ยาเกาะ, วงเน้น และป้ายผล */
+const T={na:{d:[[553,72],[537,66],[540,82]],ring:[550,72,50],b:[648,104,'s']},gabaa:{d:[[371,492],[374,512],[287,498]],ring:[330,512,56],b:[208,582,'m']},gaba:{d:[[287,322],[368,286],[290,270]],ring:[330,298,46],b:[205,438,'m']},nmda:{d:[[735,480],[735,497],[728,512]],ring:[735,512,54],b:[774,582,'s']},sv2a:{d:[[768,252],[722,206],[690,272]],ring:[768,254,30],b:[868,156,'e']}};
+let parts=[],hexes=[],mech=N,t0=0;
+const rnd=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
+function build(){
+ mech=cur?M[cur.id]:N;const x=mech.fx,a=[];
+ const add=(n,c,R,from,span,dur,path)=>{for(let i=0;i<n;i++)a.push({c,R,t:from+span*(n>1?i/(n-1):.5),dur,p:path(i)})};
+ add(x.na,'#e0a100',6.5,.25,.8,.8,i=>[[608+rnd(i,1)*28,35+rnd(i,2)*80],[575,72],[525,72],[475+rnd(i,3)*30,110+rnd(i,4)*60]]);
+ if(x.block)add(5,'#e0a100',6.5,.25,1,1.3,i=>[[632,30+i*18],[588,64+i*4],[606,38+i*20],[634,30+i*22]]);
+ add(x.ca??5,'#7a8694',6.5,1.4,.7,.9,i=>[[255+rnd(i,1)*40,150],[290,185],[300,215],[270+rnd(i,2)*110,265+rnd(i,3)*40]]);
+ add(x.gaba,GA,5.6,2.9,x.gaba>12?1.3:.6,1.7,i=>[[330+(rnd(i,1)-.5)*22,362],[330+(rnd(i,2)-.5)*120,420],[330+(rnd(i,3)-.5)*70,474]]);
+ add(x.glu,GL,5.6,2.9,.6,1.7,i=>{const q=i%2?735:630;return[[670+(rnd(i,5)-.5)*22,362],[(670+q)/2+(rnd(i,6)-.5)*70,420],[q+(rnd(i,7)-.5)*44,474]]});
+ const ions=(n,c,X,s,sp)=>add(n,c,6.5,s,sp,1,i=>[[X+(rnd(i,8)-.5)*60,452],[X,494],[X,540],[X+(rnd(i,9)-.5)*46,630]]);
+ ions(x.cl,'#2f3b49',330,x.open==='l'?3.9:4.3,x.open==='l'?2.3:x.open==='f'?1.700:1);
+ ions(x.ampa,'#e0a100',630,4.3,1);ions(x.nmda,'#7a8694',735,4.4,1);
+ $('parts').innerHTML=a.map(q=>`<circle r="${q.R}" fill="${q.c}" stroke="#fff" stroke-width="1.4" visibility="hidden"/>`).join('');
+ const el=$('parts').children;a.forEach((q,i)=>q.e=el[i]);parts=a;
+ const h=mech.at.flatMap(([k])=>T[k].d);
+ $('drugs').innerHTML=mech.at.map(([k])=>{const[X,Y,R]=T[k].ring;return`<circle class="ring" cx="${X}" cy="${Y}" r="${R}" fill="none" stroke="var(--c)" stroke-width="4"/>`}).join('')+h.map(()=>`<path d="M0-11L9.500-5.500V5.500L0 11L-9.500 5.500V-5.500Z" fill="var(--c)" stroke="#fff" stroke-width="2"/>`).join('');
+ const hp=$('drugs').querySelectorAll('path');hexes=h.map((p,i)=>({p,e:hp[i],s:[420+rnd(i,2)*160,-30-i*12]}));
+ $('badges').innerHTML=mech.at.map(([k,b])=>{const[X,Y,m]=T[k].b;return`<g data-m="${m}" data-x="${X}"><rect y="${Y}" height="32" rx="16" fill="var(--c)"/><text class="bt" y="${Y+22}" text-anchor="middle">${b}</text></g>`}).join('');
+ fit();
+ sv.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('hl',mech.at.some(([k])=>k===e.dataset.t)));
+ $('info').innerHTML=`<h2>${mech.t}</h2><p>${mech.p}</p><ol>${mech.s.map((s,i)=>`<li${mech.hit.includes(i)?' class="hit"':''}><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol>`;
+ sv.setAttribute('aria-label',mech.t+' '+mech.s.map(s=>s.join(' ')).join(' '));
+ clock=calm?4.95:0;t0=0;step=-1;
+}
+function fit(){$('badges').querySelectorAll('g').forEach(g=>{const t=g.lastChild,w=t.getBBox().width+26,x=+g.dataset.x-(g.dataset.m==='m'?w/2:g.dataset.m==='e'?w:0);g.firstChild.setAttribute('x',x);g.firstChild.setAttribute('width',w);t.setAttribute('x',x+w/2)})}
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),es=x=>{x=cl(x);return x*x*(3-2*x)};
+const along=(p,u)=>{const n=p.length-1,k=Math.min(n-1,Math.floor(u*n)),q=u*n-k;return[p[k][0]+(p[k+1][0]-p[k][0])*q,p[k][1]+(p[k+1][1]-p[k][1])*q]};
+const PER=7.4;let clock=0,step=-1;
+function gate(id,o){$(id+'-a').setAttribute('transform',`translate(${-7*o} 0)`);$(id+'-b').setAttribute('transform',`translate(${7*o} 0)`)}
+function draw(){
+ const p=clock%PER,x=mech.fx;
+ for(const q of parts){const u=(p-q.t)/q.dur;if(u<0||u>1){q.e.setAttribute('visibility','hidden');continue}
+  const[X,Y]=along(q.p,u);q.e.setAttribute('visibility','visible');q.e.setAttribute('cx',X);q.e.setAttribute('cy',Y);q.e.setAttribute('opacity',Math.min(1,u*8,(1-u)*6))}
+ const ay=-20+Math.min(p,1.9)/1.9*330;
+ $('ap').setAttribute('transform',`translate(0 ${ay})`);$('ap').setAttribute('opacity',p>1.9?0:(ay>72?1-(1-x.ap)*cl((ay-72)/30):1)*cl((1.9-p)*4));
+ const win=(a,b)=>es((p-a)*5)*es((b-p)*5);
+ gate('na',x.block?0:win(.3,1.6));gate('ca',win(1.4,2.8));
+ gate('gabaa',x.open==='f'?win(4.2,6.9)*(.5+.5*Math.sin(p*17)):x.open==='l'?win(3.900,7.2):win(4.300,5.8));
+ gate('ampa',win(4.3,5.8)*(x.ampa<3?.4:1));gate('nmda',x.nmda?win(4.4,5.9)*(x.nmda<3?.4:1):0);
+ for(const[k,n]of[['g',x.gaba],['e',x.glu]]){const g=$('v'+k+'0'),few=n<5?.45:1,dy=46*few*es((p-2.2)/.6)*(1-es((p-5.6)/.8));
+  g.setAttribute('transform',`translate(0 ${dy})`);g.querySelector('.cont').setAttribute('opacity',1-.85*few*es((p-2.9)/.7)*(1-es((p-5.8)/.8)));
+  if(k==='g'){const g1=$('vg1'),m=n>12?1:0;g1.setAttribute('transform',`translate(${40*m*es((p-2.700)/.6)*(1-es((p-5.6)/.8))} ${46*m*es((p-2.700)/.6)*(1-es((p-5.6)/.8))})`)}}
+ const td=calm?9:t0;
+ hexes.forEach((h,i)=>{const u=es((td-i*.12)/1.3),b=u===1?Math.sin(td*2+i)*1.5:0;h.e.setAttribute('transform',`translate(${h.s[0]+(h.p[0]-h.s[0])*u} ${h.s[1]+(h.p[1]-h.s[1])*u+b})`)});
+ const on=es((td-1.1)*2);$('drugs').querySelectorAll('.ring').forEach(e=>e.setAttribute('opacity',on*(calm?.8:.55+.35*Math.sin(td*3))));$('badges').setAttribute('opacity',on);
+ const s=p<1.4?0:p<2.6?1:p<4.3?2:3;
+ if(s!==step){step=s;document.querySelectorAll('#info li').forEach((l,i)=>l.classList.toggle('on',i===s))}
+}
+let play=!calm,last=0;
+const lab=()=>$('play').textContent=play?'หยุดภาพ':'เล่นภาพ';
+$('play').onclick=()=>{play=!play;last=0;lab();if(play)requestAnimationFrame(tick)};
+function tick(n){if(!play)return;const dt=last?Math.min(.05,(n-last)/1000):0;last=n;clock+=dt;t0+=dt;draw();requestAnimationFrame(tick)}
+const ro=new ResizeObserver(()=>requestAnimationFrame(()=>{sv.setAttribute('viewBox',sv.clientWidth<760?'100 0 790 680':'0 0 1000 680');fit()}));ro.observe(sv);
+
+/* ───────── เลือกยา ───────── */
+let from=null;
+function show(id,first){
+ const d=DRUGS.find(q=>q.id===id)||null;if(d===cur&&!first)return;
+ const card=d&&$('card-'+d.id),prev=cur;
+ const apply=()=>{
+  cur=d;document.documentElement.style.setProperty('--c',d?d.c:'#343d48');
+  $('stage').classList.toggle('open',!!d);$('panel').hidden=!d;
+  document.querySelectorAll('.cards button').forEach(b=>{b.setAttribute('aria-pressed',!!d&&b.dataset.id===d.id);b.style.viewTransitionName=''});
+  if(d)panel();build();if(!play){t0=9;clock=4.95}draw();
+  if(!first||d){scrollTo({top:d?$('stage').offsetTop-8:0,behavior:'instant'})}
+ };
+ const done=()=>{if(first)return;if(d)$('ph').focus({preventScroll:true});else if(prev)$('card-'+prev.id).focus({preventScroll:true})};
+ if(document.startViewTransition&&!calm&&!first&&card&&!cur){card.style.viewTransitionName='drug';const v=document.startViewTransition(()=>{apply();done()});v.finished.catch(()=>{});v.ready.catch(()=>{})}
+ else{apply();done()}
+}
+function go(id){try{if(id)location.hash=id;else history.replaceState(null,'','#home')}catch{}show(id)}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function start(s){if(s?.st)st=s.st;lab();show(s?.id||location.hash.slice(1),true);document.fonts?.ready.then(fit);if(play)requestAnimationFrame(tick)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,id:cur?.id}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
